@@ -1,0 +1,6 @@
+.main {
+  min-height: 100vh;
+  background:
+    linear-gradient(var(--walla-white), var(--walla-white)) padding-box,
+    var(--walla-white);
+}

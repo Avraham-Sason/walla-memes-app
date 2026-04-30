@@ -1,0 +1,26 @@
+.html {
+  --walla-blue: #066bed;
+  --walla-blue-dark: #0057c2;
+  --walla-blue-soft: #eaf3ff;
+  --walla-black: #000000;
+  --walla-nav: #333333;
+  --walla-text: #111111;
+  --walla-muted: #4a4a4a;
+  --walla-border: #d7d7d7;
+  --walla-soft: #f2f2f2;
+  --walla-red: #cf041c;
+  --walla-red-dark: #a80317;
+  --walla-yellow: #ffb400;
+  --walla-white: #ffffff;
+
+  background: var(--walla-white);
+}
+
+.body {
+  min-height: 100vh;
+  margin: 0;
+  overflow-x: hidden;
+  color: var(--walla-text);
+  background: var(--walla-white);
+  font-family: Arial, var(--font-geist-sans), Helvetica, sans-serif;
+}

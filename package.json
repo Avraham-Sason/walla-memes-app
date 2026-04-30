@@ -1,0 +1,31 @@
+{
+  "name": "walla-memes-app",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "pnpm@10.32.1",
+  "engines": {
+    "node": ">=24 <25",
+    "pnpm": ">=10 <11"
+  },
+  "scripts": {
+    "mongo:up": "node ./scripts/mongo-up.mjs",
+    "mongo:down": "docker compose down --remove-orphans",
+    "setup:dev": "node ./scripts/setup-dev.mjs",
+    "dev": "node ./scripts/dev.mjs",
+    "dev:server": "pnpm --filter server dev",
+    "dev:client": "pnpm --filter client dev",
+    "start": "pnpm build && node ./scripts/start.mjs",
+    "lint": "pnpm -r --if-present lint",
+    "format": "prettier --write --ignore-path .gitignore package.json pnpm-workspace.yaml README.md \"client/**/*.{css,json,md,ts,tsx}\" \"server/**/*.{json,md,ts}\" \"scripts/**/*.mjs\" \"docs/**/*.md\"",
+    "format:check": "prettier --check --ignore-path .gitignore package.json pnpm-workspace.yaml README.md \"client/**/*.{css,json,md,ts,tsx}\" \"server/**/*.{json,md,ts}\" \"scripts/**/*.mjs\" \"docs/**/*.md\"",
+    "typecheck": "pnpm -r --if-present typecheck",
+    "test": "pnpm -r --if-present test",
+    "test:e2e": "node ./scripts/test-e2e.mjs",
+    "build": "pnpm -r --if-present build",
+    "verify": "pnpm lint && pnpm typecheck && pnpm test && pnpm build",
+    "clearPorts": "powershell -ExecutionPolicy Bypass -File ./clean-ports.ps1"
+  },
+  "devDependencies": {
+    "prettier": "^3.4.2"
+  }
+}
