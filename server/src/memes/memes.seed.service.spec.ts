@@ -58,12 +58,11 @@ describe("MemesSeedService", () => {
       [
         {
           updateOne: {
-            filter: { sourceId: "imgflip-1ur9b0" },
+            filter: { url: "https://i.imgflip.com/1ur9b0.jpg" },
             update: {
               $setOnInsert: {
-                sourceId: "imgflip-1ur9b0",
-                name: "Distracted Boyfriend",
                 url: "https://i.imgflip.com/1ur9b0.jpg",
+                name: "Distracted Boyfriend",
               },
             },
             upsert: true,
@@ -71,12 +70,11 @@ describe("MemesSeedService", () => {
         },
         {
           updateOne: {
-            filter: { sourceId: "imgflip-30b1gx" },
+            filter: { url: "https://i.imgflip.com/30b1gx.jpg" },
             update: {
               $setOnInsert: {
-                sourceId: "imgflip-30b1gx",
-                name: "Drake Hotline Bling",
                 url: "https://i.imgflip.com/30b1gx.jpg",
+                name: "Drake Hotline Bling",
               },
             },
             upsert: true,
@@ -105,12 +103,11 @@ describe("MemesSeedService", () => {
     expect(model.bulkWrite).toHaveBeenCalledWith(
       LOCAL_SEED_MEMES.map((meme) => ({
         updateOne: {
-          filter: { sourceId: meme.sourceId },
+          filter: { url: meme.url },
           update: {
             $setOnInsert: {
-              sourceId: meme.sourceId,
-              name: meme.name,
               url: meme.url,
+              name: meme.name,
             },
           },
           upsert: true,

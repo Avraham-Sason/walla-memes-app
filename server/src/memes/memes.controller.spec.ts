@@ -2,7 +2,6 @@ import { MemesController } from "./memes.controller";
 import { MemesService } from "./memes.service";
 
 const MEME_RESPONSE = {
-  id: "imgflip-1",
   name: "One does not simply",
   url: "https://i.imgflip.com/1.jpg",
 };
@@ -28,32 +27,35 @@ describe("MemesController", () => {
       limit: 5,
       total: 1,
       hasMore: false,
-      nextCursor: MEME_RESPONSE.id,
+      nextCursor: MEME_RESPONSE.url,
     };
     service.findPage.mockResolvedValue(page);
 
     await expect(
       controller.findAll({
-        cursor: "imgflip-0",
+        cursor: "https://i.imgflip.com/0.jpg",
         limit: 5,
         search: "one",
       }),
     ).resolves.toEqual(page);
     expect(service.findPage).toHaveBeenCalledWith({
-      cursor: "imgflip-0",
+      cursor: "https://i.imgflip.com/0.jpg",
       limit: 5,
       search: "one",
     });
   });
 
-  it("updates a meme by stable id", async () => {
+  it("updates a meme by url in the body", async () => {
     service.updateName.mockResolvedValue(MEME_RESPONSE);
 
     await expect(
-      controller.update("imgflip-1", { name: "One does not simply" }),
+      controller.update({
+        url: MEME_RESPONSE.url,
+        name: MEME_RESPONSE.name,
+      }),
     ).resolves.toEqual(MEME_RESPONSE);
-    expect(service.updateName).toHaveBeenCalledWith("imgflip-1", {
-      name: "One does not simply",
+    expect(service.updateName).toHaveBeenCalledWith(MEME_RESPONSE.url, {
+      name: MEME_RESPONSE.name,
     });
   });
 });

@@ -45,7 +45,7 @@ export type LoadingSpinnerProps = {
 export type MemeGridProps = {
   items: Meme[];
   labels: TranslationDictionary["memeCard"];
-  onEdit: (id: string) => void;
+  onEdit: (url: string) => void;
 };
 
 export type EmptySearchStateProps = {

@@ -71,8 +71,7 @@ try {
   envFiles.forEach(ensureEnvFile);
   runPnpm("Install dependencies", ["install", "--frozen-lockfile"]);
   runPnpm("Start MongoDB", ["mongo:up"]);
-  runPnpm("Run migrations", ["--filter", "server", "migrate"]);
-  runPnpm("Seed memes", ["--filter", "server", "seed"]);
+  runPnpm("Seed memes", ["seed"]);
   console.log("\nDev environment is ready. Start the app with: pnpm dev");
 } catch (error) {
   const message = error instanceof Error ? error.message : "Unknown error";

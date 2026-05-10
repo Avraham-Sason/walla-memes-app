@@ -1,5 +1,4 @@
 export class MemeResponseDto {
-  id!: string;
   name!: string;
   url!: string;
 }

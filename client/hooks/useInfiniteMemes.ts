@@ -158,7 +158,7 @@ export const useInfiniteMemes = ({
   const replaceMeme = (updatedMeme: Meme) => {
     setItems((currentItems) =>
       currentItems.map((item) =>
-        item.id === updatedMeme.id ? updatedMeme : item,
+        item.url === updatedMeme.url ? updatedMeme : item,
       ),
     );
   };

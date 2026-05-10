@@ -12,7 +12,7 @@ All responses are JSON. Validation errors use the shared error shape:
 }
 ```
 
-Scope note: this home-assignment API intentionally leaves `PATCH /memes/:id` unauthenticated. A production version should add authentication, per-user authorization, edit audit logs, user-aware rate limits, and CSRF/credential handling if cookie sessions are introduced.
+Scope note: this home-assignment API intentionally leaves `PATCH /memes` unauthenticated. A production version should add authentication, per-user authorization, edit audit logs, user-aware rate limits, and CSRF/credential handling if cookie sessions are introduced.
 
 ## Health
 
@@ -52,7 +52,7 @@ Query parameters:
 | Name     | Type   | Required | Rules                                                |
 | -------- | ------ | -------- | ---------------------------------------------------- |
 | `limit`  | number | no       | Integer from 1 to 50. Default `10`.                  |
-| `cursor` | string | no       | Cursor returned by the previous page. Max 100 chars. |
+| `cursor` | string | no       | Cursor returned by the previous page. Max 2048 chars.|
 | `search` | string | no       | Meme name search. Max 100 chars.                     |
 
 Success response, `200`:
@@ -61,7 +61,6 @@ Success response, `200`:
 {
   "items": [
     {
-      "id": "imgflip-30b1gx",
       "name": "Drake Hotline Bling",
       "url": "https://i.imgflip.com/30b1gx.jpg"
     }
@@ -69,7 +68,7 @@ Success response, `200`:
   "limit": 10,
   "total": 1,
   "hasMore": false,
-  "nextCursor": "65f1c2f7b9d3a0f6a8fef001"
+  "nextCursor": "https://i.imgflip.com/30b1gx.jpg"
 }
 ```
 
@@ -83,35 +82,30 @@ Invalid query response, `400`:
 }
 ```
 
-### `PATCH /memes/:id`
+### `PATCH /memes`
 
-Updates a meme name. `id` can be the stable `sourceId` returned by the API, or a legacy MongoDB ObjectId.
-
-Path parameters:
-
-| Name | Type   | Rules                                           |
-| ---- | ------ | ----------------------------------------------- |
-| `id` | string | 1 to 100 chars; letters, numbers, `_`, and `-`. |
+Updates a meme name. The meme is identified by its `url` in the request body, since URLs are unsafe in path segments.
 
 Request body:
 
 ```json
 {
+  "url": "https://i.imgflip.com/30b1gx.jpg",
   "name": "Updated meme name"
 }
 ```
 
 Body rules:
 
-| Name   | Type   | Required | Rules                    |
-| ------ | ------ | -------- | ------------------------ |
-| `name` | string | yes      | Trimmed; 1 to 200 chars. |
+| Name   | Type   | Required | Rules                                       |
+| ------ | ------ | -------- | ------------------------------------------- |
+| `url`  | string | yes      | Trimmed; valid URL; 1 to 2048 chars.        |
+| `name` | string | yes      | Trimmed; 1 to 200 chars.                    |
 
 Success response, `200`:
 
 ```json
 {
-  "id": "imgflip-30b1gx",
   "name": "Updated meme name",
   "url": "https://i.imgflip.com/30b1gx.jpg"
 }

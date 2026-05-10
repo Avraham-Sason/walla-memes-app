@@ -7,7 +7,7 @@ export type MemeCardLabels = {
 
 export type MemeCardProps = {
   meme: Meme;
-  onEdit: (id: string) => void;
+  onEdit: (url: string) => void;
   labels: MemeCardLabels;
   eagerImage?: boolean;
 };

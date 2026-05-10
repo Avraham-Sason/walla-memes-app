@@ -23,7 +23,7 @@ export class PaginationQueryDto {
   @Transform(trimOptionalString)
   @Type(() => String)
   @IsString()
-  @MaxLength(100)
+  @MaxLength(2048)
   cursor?: string;
 
   @IsOptional()

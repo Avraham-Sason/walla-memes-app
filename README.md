@@ -55,7 +55,7 @@ From the project root, prepare a fresh dev environment:
 pnpm setup:dev
 ```
 
-This copies missing env files from the examples, installs dependencies with the lockfile, starts MongoDB, runs migration, and seeds missing imgflip memes. The seed command is idempotent: rerunning it inserts missing imgflip memes without overwriting existing records. If the Imgflip request fails or returns an unexpected payload after retrying with a 10 second timeout, setup uses a checked-in local meme fixture.
+This copies missing env files from the examples, installs dependencies with the lockfile, starts MongoDB, and seeds missing imgflip memes. The seed command is idempotent: rerunning it inserts missing imgflip memes without overwriting existing records. If the Imgflip request fails or returns an unexpected payload after retrying with a 10 second timeout, setup uses a checked-in local meme fixture.
 
 To preview the setup steps without changing files or starting Docker:
 
@@ -68,8 +68,7 @@ The same steps can still be run manually:
 ```bash
 pnpm install --frozen-lockfile
 pnpm mongo:up
-pnpm --filter server migrate
-pnpm --filter server seed
+pnpm seed
 ```
 
 Start the API and client together:
@@ -103,7 +102,9 @@ Available root commands:
 | ------------------- | --------------------------------------------------------------- |
 | `pnpm mongo:up`     | Starts MongoDB with Docker Compose.                             |
 | `pnpm mongo:down`   | Stops the Docker Compose stack.                                 |
-| `pnpm setup:dev`    | Prepares env files, dependencies, MongoDB, migration, and seed. |
+| `pnpm mongo:clear`  | Drops the application database inside the running container.    |
+| `pnpm seed`         | Seeds memes into MongoDB (idempotent; safe to rerun).            |
+| `pnpm setup:dev`    | Prepares env files, dependencies, MongoDB, and seed.            |
 | `pnpm dev`          | Starts server and client dev processes together.                |
 | `pnpm dev:server`   | Starts only the NestJS API.                                     |
 | `pnpm dev:client`   | Starts only the Next.js client.                                 |
@@ -118,7 +119,7 @@ Open the client origin defined by `CLIENT_ORIGIN`. Browser-side API calls use `N
 
 ## Security Model
 
-This project is scoped as a local home-assignment application. `PATCH /api/memes/:id` is intentionally unauthenticated so the reviewer can edit meme names without creating accounts or tokens. The API still validates and trims input, restricts CORS to `CLIENT_ORIGIN`, applies Helmet headers, and rate-limits requests, but it should not be exposed as a public production API without adding authentication and authorization around write operations.
+This project is scoped as a local home-assignment application. `PATCH /api/memes` is intentionally unauthenticated so the reviewer can edit meme names without creating accounts or tokens. The API still validates and trims input, restricts CORS to `CLIENT_ORIGIN`, applies Helmet headers, and rate-limits requests, but it should not be exposed as a public production API without adding authentication and authorization around write operations.
 
 Production gaps intentionally left out of scope:
 
@@ -145,12 +146,12 @@ curl "http://localhost:3001/api/memes?cursor=<nextCursor-from-api-response>&limi
 curl "http://localhost:3001/api/memes?search=drake&limit=10"
 ```
 
-Update a meme name:
+Update a meme name (the meme is identified by `url` in the body):
 
 ```bash
-curl -X PATCH "http://localhost:3001/api/memes/<meme-id-from-api-response>" \
+curl -X PATCH "http://localhost:3001/api/memes" \
   -H "Content-Type: application/json" \
-  -d '{"name":"New meme name"}'
+  -d '{"url":"https://i.imgflip.com/30b1gx.jpg","name":"New meme name"}'
 ```
 
 ## Verification

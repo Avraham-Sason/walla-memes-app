@@ -9,18 +9,15 @@ import { configureApp } from "./../src/bootstrap";
 import { Meme } from "./../src/memes/schemas/meme.schema";
 
 const FIRST_TEST_MEME = {
-  sourceId: "imgflip-1ur9b0",
   name: "Distracted Boyfriend",
   url: "https://i.imgflip.com/1ur9b0.jpg",
 };
 const SECOND_TEST_MEME = {
-  sourceId: "imgflip-30b1gx",
   name: "Drake Hotline Bling",
   url: "https://i.imgflip.com/30b1gx.jpg",
 };
 const TEST_MEMES = [FIRST_TEST_MEME, SECOND_TEST_MEME];
 const FIRST_TEST_MEME_RESPONSE = {
-  id: FIRST_TEST_MEME.sourceId,
   name: FIRST_TEST_MEME.name,
   url: FIRST_TEST_MEME.url,
 };
@@ -137,6 +134,7 @@ describe("AppModule (e2e)", () => {
       limit: 1,
       total: TEST_MEMES.length,
       hasMore: true,
+      nextCursor: FIRST_TEST_MEME.url,
     });
     const firstCursor = assertStringCursor(firstPageBody.nextCursor);
 
@@ -150,7 +148,6 @@ describe("AppModule (e2e)", () => {
         expect(pageBody).toMatchObject({
           items: [
             {
-              id: SECOND_TEST_MEME.sourceId,
               name: SECOND_TEST_MEME.name,
               url: SECOND_TEST_MEME.url,
             },
@@ -181,34 +178,6 @@ describe("AppModule (e2e)", () => {
       });
   });
 
-  it("GET /api/memes supports legacy memes without source ids", async () => {
-    await memeModel.deleteMany({}).exec();
-    const legacyMeme = await memeModel.collection.insertOne({
-      name: "Legacy meme",
-      url: "https://i.imgflip.com/legacy.jpg",
-    });
-
-    await request(app.getHttpServer())
-      .get("/api/memes")
-      .query({ limit: 10 })
-      .expect(200)
-      .expect(({ body }) => {
-        const pageBody = asMemePageBody(body as unknown);
-
-        expect(pageBody).toMatchObject({
-          items: [
-            {
-              id: legacyMeme.insertedId.toString(),
-              name: "Legacy meme",
-              url: "https://i.imgflip.com/legacy.jpg",
-            },
-          ],
-          hasMore: false,
-          nextCursor: legacyMeme.insertedId.toString(),
-        });
-      });
-  });
-
   it("GET /api/memes rejects invalid query params", async () => {
     await request(app.getHttpServer())
       .get("/api/memes")
@@ -227,22 +196,21 @@ describe("AppModule (e2e)", () => {
       });
   });
 
-  it("PATCH /api/memes/:id updates a meme name", async () => {
+  it("PATCH /api/memes updates a meme name", async () => {
     await request(app.getHttpServer())
-      .patch(`/api/memes/${FIRST_TEST_MEME.sourceId}`)
-      .send({ name: "  Updated meme  " })
+      .patch("/api/memes")
+      .send({ url: FIRST_TEST_MEME.url, name: "  Updated meme  " })
       .expect(200)
       .expect({
-        id: FIRST_TEST_MEME.sourceId,
         name: "Updated meme",
         url: FIRST_TEST_MEME.url,
       });
   });
 
-  it("PATCH /api/memes/:id rejects invalid payloads", async () => {
+  it("PATCH /api/memes rejects empty names", async () => {
     await request(app.getHttpServer())
-      .patch(`/api/memes/${FIRST_TEST_MEME.sourceId}`)
-      .send({ name: "" })
+      .patch("/api/memes")
+      .send({ url: FIRST_TEST_MEME.url, name: "" })
       .expect(400)
       .expect(({ body }) => {
         const errorBody = asErrorBody(body as unknown);
@@ -257,22 +225,43 @@ describe("AppModule (e2e)", () => {
       });
   });
 
-  it("PATCH /api/memes/:id rejects invalid ids", async () => {
+  it("PATCH /api/memes rejects missing url", async () => {
     await request(app.getHttpServer())
-      .patch("/api/memes/not.valid")
-      .send({ name: "Invalid id" })
+      .patch("/api/memes")
+      .send({ name: "Some name" })
       .expect(400)
-      .expect({
-        statusCode: 400,
-        message: "Meme id is invalid",
-        error: "Bad Request",
+      .expect(({ body }) => {
+        const errorBody = asErrorBody(body as unknown);
+
+        expect(errorBody).toMatchObject({
+          statusCode: 400,
+          error: "Bad Request",
+        });
       });
   });
 
-  it("PATCH /api/memes/:id returns not found for unknown memes", async () => {
+  it("PATCH /api/memes rejects malformed url", async () => {
     await request(app.getHttpServer())
-      .patch("/api/memes/imgflip-missing")
-      .send({ name: "Missing" })
+      .patch("/api/memes")
+      .send({ url: "not-a-url", name: "Some name" })
+      .expect(400)
+      .expect(({ body }) => {
+        const errorBody = asErrorBody(body as unknown);
+
+        expect(errorBody).toMatchObject({
+          statusCode: 400,
+          error: "Bad Request",
+        });
+      });
+  });
+
+  it("PATCH /api/memes returns not found for unknown memes", async () => {
+    await request(app.getHttpServer())
+      .patch("/api/memes")
+      .send({
+        url: "https://i.imgflip.com/missing.jpg",
+        name: "Missing",
+      })
       .expect(404)
       .expect({
         statusCode: 404,

@@ -7,7 +7,7 @@ export const useUpdateMeme = () => {
   const [error, setError] = useState<unknown | null>(null);
   const abortControllerRef = useRef<AbortController | null>(null);
 
-  const save = async (id: string, name: string): Promise<Meme> => {
+  const save = async (url: string, name: string): Promise<Meme> => {
     abortControllerRef.current?.abort();
 
     const controller = new AbortController();
@@ -16,7 +16,7 @@ export const useUpdateMeme = () => {
     setError(null);
 
     try {
-      return await updateMemeName(id, name, controller.signal);
+      return await updateMemeName(url, name, controller.signal);
     } catch (saveError) {
       if (abortControllerRef.current === controller) {
         setError(saveError);

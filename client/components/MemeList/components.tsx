@@ -97,7 +97,7 @@ export function MemeGrid({ items, labels, onEdit }: MemeGridProps) {
     <div className={styles.grid}>
       {items.map((meme, index) => (
         <MemeCard
-          key={meme.id}
+          key={meme.url}
           meme={meme}
           eagerImage={index === 0}
           onEdit={onEdit}
@@ -207,7 +207,7 @@ export function ActiveMemeEditor({
 
   return (
     <EditMemeModal
-      key={meme.id}
+      key={meme.url}
       meme={meme}
       saving={saving}
       error={error}

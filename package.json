@@ -1,6 +1,6 @@
 {
   "name": "walla-memes-app",
-  "version": "0.1.0",
+  "version": "0.1.2",
   "private": true,
   "packageManager": "pnpm@10.32.1",
   "engines": {
@@ -10,6 +10,8 @@
   "scripts": {
     "mongo:up": "node ./scripts/mongo-up.mjs",
     "mongo:down": "docker compose down --remove-orphans",
+    "mongo:clear": "node ./scripts/mongo-clear.mjs",
+    "seed": "pnpm --filter server seed",
     "setup:dev": "node ./scripts/setup-dev.mjs",
     "dev": "node ./scripts/dev.mjs",
     "dev:server": "pnpm --filter server dev",

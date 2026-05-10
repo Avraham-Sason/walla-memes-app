@@ -17,7 +17,6 @@
     "lint": "eslint \"{src,apps,libs,test}/**/*.ts\"",
     "lint:fix": "eslint \"{src,apps,libs,test}/**/*.ts\" --fix",
     "typecheck": "tsc --noEmit",
-    "migrate": "ts-node --project tsconfig.json src/scripts/migrate.ts",
     "seed": "ts-node --project tsconfig.json src/scripts/seed.ts",
     "test": "jest",
     "test:watch": "jest --watch",

@@ -12,8 +12,8 @@ export const SKELETON_CARD_COUNT = 6;
 
 export const getSearchQuery = (value: string) => value.trim().toLowerCase();
 
-export const getActiveMeme = (items: Meme[], activeEditId: string | null) =>
-  items.find((item) => item.id === activeEditId) ?? null;
+export const getActiveMeme = (items: Meme[], activeEditUrl: string | null) =>
+  items.find((item) => item.url === activeEditUrl) ?? null;
 
 export const getEmptySearchMessage = (
   hasMore: boolean,

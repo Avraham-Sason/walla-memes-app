@@ -12,7 +12,7 @@ export const useMemeCard = ({
   };
 
   const handleEditClick = () => {
-    onEdit(meme.id);
+    onEdit(meme.url);
   };
 
   return {

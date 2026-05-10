@@ -40,7 +40,6 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 
 const isMeme = (value: unknown): value is Meme =>
   isRecord(value) &&
-  typeof value.id === "string" &&
   typeof value.name === "string" &&
   typeof value.url === "string";
 
@@ -111,21 +110,18 @@ export const fetchMemesFromInternalApi = (options: FetchMemesOptions = {}) =>
   fetchMemesFromBaseUrl(INTERNAL_API_BASE_URL, options);
 
 export const updateMemeName = async (
-  id: string,
+  url: string,
   name: string,
   signal?: AbortSignal,
 ): Promise<Meme> => {
-  const response = await fetch(
-    buildUrl(PUBLIC_API_BASE_URL, `/memes/${encodeURIComponent(id)}`),
-    {
-      method: "PATCH",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ name }),
-      signal,
+  const response = await fetch(buildUrl(PUBLIC_API_BASE_URL, "/memes"), {
+    method: "PATCH",
+    headers: {
+      "Content-Type": "application/json",
     },
-  );
+    body: JSON.stringify({ url, name }),
+    signal,
+  });
 
   if (!response.ok) {
     throw new ApiError("request-failed", response.status);

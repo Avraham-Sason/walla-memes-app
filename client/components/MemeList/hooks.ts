@@ -40,12 +40,12 @@ export const useMemeList = ({
     replaceMeme,
   } = useInfiniteMemes({ initialPage, initialErrorMessage, searchQuery });
   const { save, saving, error: updateError } = useUpdateMeme();
-  const [activeEditId, setActiveEditId] = useState<string | null>(null);
+  const [activeEditUrl, setActiveEditUrl] = useState<string | null>(null);
   const hasItems = items.length > 0;
 
   const activeMeme = useMemo(
-    () => getActiveMeme(items, activeEditId),
-    [activeEditId, items],
+    () => getActiveMeme(items, activeEditUrl),
+    [activeEditUrl, items],
   );
 
   const errorMessage = getErrorMessage(error, dictionary);
@@ -54,12 +54,12 @@ export const useMemeList = ({
   const listHasNoResults =
     !searchActive && !loading && !error && !hasItems && !hasMore;
 
-  const handleEdit = (id: string) => {
-    setActiveEditId(id);
+  const handleEdit = (url: string) => {
+    setActiveEditUrl(url);
   };
 
   const handleCancelEdit = () => {
-    setActiveEditId(null);
+    setActiveEditUrl(null);
   };
 
   const handleSave = async (name: string) => {
@@ -67,9 +67,9 @@ export const useMemeList = ({
       return;
     }
 
-    const updatedMeme = await save(activeMeme.id, name);
+    const updatedMeme = await save(activeMeme.url, name);
     replaceMeme(updatedMeme);
-    setActiveEditId(null);
+    setActiveEditUrl(null);
   };
 
   return {

@@ -34,17 +34,14 @@ vi.mock("next/image", () => ({
 }));
 
 const drakeMeme = {
-  id: "imgflip-30b1gx",
   name: "Drake Hotline Bling",
   url: "https://i.imgflip.com/30b1gx.jpg",
 };
 const catMeme = {
-  id: "imgflip-cat",
   name: "Cat typing",
   url: "https://i.imgflip.com/cat.jpg",
 };
 const dogMeme = {
-  id: "imgflip-dog",
   name: "Dog working",
   url: "https://i.imgflip.com/dog.jpg",
 };
@@ -57,7 +54,7 @@ const createPage = (
   limit: 10,
   total: items.length,
   hasMore: false,
-  nextCursor: items.at(-1)?.id ?? null,
+  nextCursor: items.at(-1)?.url ?? null,
   ...overrides,
 });
 
@@ -109,7 +106,7 @@ function InfiniteMemesHarness({ searchQuery }: { searchQuery: string }) {
   return (
     <ul>
       {items.map((meme) => (
-        <li key={meme.id}>{meme.name}</li>
+        <li key={meme.url}>{meme.name}</li>
       ))}
     </ul>
   );
@@ -302,11 +299,11 @@ describe("MemeListClient", () => {
     expect(await screen.findByText(updatedMeme.name)).toBeInTheDocument();
     expect(fetchMock).toHaveBeenCalledWith(
       expect.objectContaining({
-        pathname: "/api/memes/imgflip-30b1gx",
+        pathname: "/api/memes",
       }),
       expect.objectContaining({
         method: "PATCH",
-        body: JSON.stringify({ name: updatedMeme.name }),
+        body: JSON.stringify({ url: drakeMeme.url, name: updatedMeme.name }),
       }),
     );
   });
